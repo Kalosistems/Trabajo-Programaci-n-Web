@@ -16,8 +16,9 @@ function crearLimite(ventanaMin, maximo, mensaje, soloFallidas = false) {
 }
 
 module.exports = {
-    // Toda la API: 300 solicitudes cada 15 minutos por IP
-    limiteGeneral: crearLimite(15, 300, 'Demasiadas solicitudes. Espera unos minutos y vuelve a intentarlo.'),
+    // Toda la API: 2.000 solicitudes cada 15 minutos por IP. Cada ventana abierta consulta sola los avisos
+    // y pedidos (~150 cada 15 min), y varias personas en la misma red (casa, universidad) comparten la IP.
+    limiteGeneral: crearLimite(15, 2000, 'Demasiadas solicitudes. Espera unos minutos y vuelve a intentarlo.'),
     // Login y registro: 10 intentos FALLIDOS cada 15 minutos por IP (frena el adivinar contraseñas)
     limiteAcceso: crearLimite(15, 10, 'Demasiados intentos fallidos. Espera 15 minutos.', true),
     // Validar PIN: 20 intentos fallidos cada 15 minutos por IP (además, 5 intentos por pedido)

@@ -84,7 +84,7 @@ app.get('/api/salud', (req, res) => {
 
 // API REST (todas las rutas bajo /api)
 app.use('/api', sanitizar);                  // rechaza claves "$..." (inyección NoSQL)
-app.use('/api', limiteGeneral);              // 300 solicitudes por IP cada 15 minutos
+app.use('/api', limiteGeneral);              // 2.000 solicitudes por IP cada 15 minutos
 app.use('/api', authRoutes);                 // /api/login y /api/registro
 app.use('/api/mongo', mongoRoutes);          // recursos de MongoDB Atlas
 
