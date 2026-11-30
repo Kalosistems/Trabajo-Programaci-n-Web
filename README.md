@@ -48,7 +48,25 @@ npm run test:api
 
 **Para programar el frontend con recarga automática**, usa dos terminales: `npm run dev` (API en el puerto 3000) y `npm run dev:front` (app en http://localhost:5173).
 
-**Railway:** Build `npm install && npm run build`, Start `npm start`. Variables del servicio: `MONGO_URI`, `DATABASE_URL` (referencia a la base PostgreSQL del mismo proyecto: `${{Postgres.DATABASE_URL}}`), `JWT_SECRET`, `DATOS_SALUD_CLAVE` y `USDA_API_KEY`.
+### ☁️ Despliegue en la nube: Microsoft Azure App Service (PaaS)
+
+La app corre en **Azure App Service** (Plataforma como Servicio de Microsoft): Azure administra el servidor, el sistema operativo, Node.js y el certificado HTTPS; nosotros solo subimos el código. El despliegue es **continuo**: cada push a `main` ejecuta la GitHub Action [`.github/workflows/azure-app-service.yml`](.github/workflows/azure-app-service.yml), que instala dependencias, compila React, publica en Azure y comprueba `GET /api/salud`.
+
+| Capa | Servicio | Modelo |
+|---|---|---|
+| Aplicación (API + frontend) | Microsoft Azure App Service, Linux, Node 22 | **PaaS** |
+| Base NoSQL | MongoDB Atlas (clúster sobre AWS / GCP / Azure) | DBaaS |
+| Base SQL | PostgreSQL administrado (Railway) | DBaaS |
+| Nutrición | API USDA FoodData Central | SaaS (API) |
+
+**Configuración (una sola vez):**
+1. Activar **Azure for Students** (US$100 de crédito con el correo de la universidad, sin tarjeta).
+2. Portal de Azure → **Crear un recurso → Aplicación web**: Publicar *Código*, Pila *Node 22 LTS*, Sistema operativo *Linux*, región permitida más cercana (ej. *Brazil South*), plan **Free F1** o **Basic B1**. En la pestaña *Implementación* dejar **GitHub Actions deshabilitado** (el flujo ya está en el repositorio).
+3. Web App → **Configuración → Variables de entorno**: `MONGO_URI`, `DATABASE_URL`, `JWT_SECRET`, `DATOS_SALUD_CLAVE`, `USDA_API_KEY`, `CORS_ORIGEN=https://<app>.azurewebsites.net` y `SCM_DO_BUILD_DURING_DEPLOYMENT=false` (el paquete ya viene compilado).
+4. Web App → **Configuración → Configuración general**: *Credenciales de publicación de autenticación básica de SCM* **Activado**, *Solo HTTPS* **Activado**. Luego, en **Información general → Descargar perfil de publicación**.
+5. GitHub → **Settings → Secrets and variables → Actions**: secreto `AZURE_WEBAPP_PUBLISH_PROFILE` (pegar el contenido del perfil) y variable `AZURE_WEBAPP_NAME` (nombre de la Web App).
+6. MongoDB Atlas → **Network Access**: permitir las *Direcciones IP de salida* de la Web App (Web App → Redes) o `0.0.0.0/0`.
+7. GitHub → **Actions → Desplegar en Azure App Service → Run workflow**. Al terminar, la app queda en `https://<app>.azurewebsites.net`.
 
 ### Dos bases de datos y un servicio en la nube
 
