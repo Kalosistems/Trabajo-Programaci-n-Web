@@ -6,7 +6,7 @@ Versión 3.0 (Entrega final · MongoDB Atlas + PostgreSQL) · Grupo 15
 
 La API de Kalo conecta la aplicación web (carpeta `frontend/`, React) con **dos bases de datos al mismo tiempo**: **PostgreSQL** (relacional: cuentas, sesiones, pagos y accesos) y **MongoDB Atlas** (no relacional: perfiles, catálogo, pedidos, fotos y avisos). Además usa un servicio en la nube, **USDA FoodData Central**, para el cálculo nutricional. La usan tres roles: el **cliente** (comprador), el **restaurante** y el **repartidor**. Con ella se puede ver el catálogo con calorías y macronutrientes, comprar, despachar un pedido, entregarlo con un PIN de 4 dígitos y evaluarlo.
 
-- **URL base:** `http://localhost:3000` en desarrollo (en Railway, la URL del despliegue).
+- **URL base:** `http://localhost:3000` en desarrollo y `https://<app>.azurewebsites.net` en producción (Microsoft Azure App Service, PaaS).
 - **Prefijos:** `/api` para la autenticación y `/api/mongo` para los recursos.
 - **Formato:** JSON en UTF-8. Las solicitudes con cuerpo deben enviar `Content-Type: application/json`.
 - **Fechas:** ISO 8601 en UTC (`2026-11-16T15:20:00.000Z`). **Montos:** pesos chilenos (CLP) sin decimales; los planes nutricionales en USD.
@@ -323,7 +323,7 @@ Cada respuesta trae las cabeceras `RateLimit-Policy` y `RateLimit` (límite, sol
 - **Montos calculados en el servidor:** el total del pedido se calcula con los precios guardados.
 - **Errores sin detalles internos:** un 500 no envía el mensaje técnico al navegador.
 - **Datos de salud (Ley 21.719):** la consulta de clientes no expone correo ni teléfono, las estadísticas solo muestran promedios, y el cliente puede borrar su cuenta.
-- **Pendiente:** en producción, HTTPS (Railway lo entrega), restringir CORS al dominio propio (`CORS_ORIGEN`) y restringir el acceso de red de Atlas a la IP del servidor en vez de 0.0.0.0/0.
+- **Pendiente:** en producción, HTTPS (Azure App Service lo entrega con "Solo HTTPS"), restringir CORS al dominio propio (`CORS_ORIGEN`) y restringir el acceso de red de Atlas a la IP del servidor en vez de 0.0.0.0/0.
 
 ## 8. Requisitos no funcionales en el código (Etapa 3)
 

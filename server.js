@@ -30,7 +30,20 @@ conectarPostgres();   // base relacional: PostgreSQL (Railway)
 
 // Middlewares
 app.disable('x-powered-by');
-app.set('trust proxy', 1);                   // Railway pone un proxy delante: la IP real viene en X-Forwarded-For
+app.set('trust proxy', 1);                   // Azure App Service pone un proxy delante: la IP real viene en X-Forwarded-For
+// Azure agrega el puerto a esa IP ("200.1.2.3:51234"). Sin quitarlo, cada conexión parecería una IP
+// distinta y los límites por IP (login, PIN) no funcionarían.
+const ipConPuerto = Object.getOwnPropertyDescriptor(express.request, 'ip').get;
+Object.defineProperty(app.request, 'ip', {
+    configurable: true,
+    enumerable: true,
+    get() {
+        const ip = ipConPuerto.call(this) || '';
+        const v4 = ip.match(/^(\d{1,3}(?:\.\d{1,3}){3}):\d+$/);   // 200.1.2.3:51234
+        const v6 = ip.match(/^\[(.+)\]:\d+$/);                     // [2001:db8::1]:51234
+        return v4 ? v4[1] : v6 ? v6[1] : ip;
+    }
+});
 // Cabeceras de seguridad (Helmet): solo se cargan scripts propios; imágenes propias, data: o https
 app.use(helmet({
     contentSecurityPolicy: {
@@ -41,7 +54,7 @@ app.use(helmet({
             fontSrc: ["'self'", 'data:', 'https://fonts.gstatic.com'],
             imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
             connectSrc: ["'self'"],
-            upgradeInsecureRequests: null // en localhost se usa http; Railway ya entrega HTTPS
+            upgradeInsecureRequests: null // en localhost se usa http; Azure App Service ya entrega HTTPS
         }
     },
     crossOriginEmbedderPolicy: false
@@ -57,7 +70,7 @@ app.use(express.json({ limit: '100kb' }));   // límite del cuerpo del resto de 
 const FRONT = path.join(__dirname, 'frontend', 'dist');
 app.use(express.static(FRONT, { index: false, maxAge: '1h' }));
 
-// Estado del servicio (RNF-04): lo consulta el monitor de disponibilidad de Railway / UptimeRobot.
+// Estado del servicio (RNF-04): lo consulta el monitor de disponibilidad de Azure (Comprobación de estado) / UptimeRobot.
 // Va antes del límite de solicitudes para que el monitor nunca reciba 429.
 app.get('/api/salud', (req, res) => {
     const mongo = estadoConexion();
@@ -92,7 +105,7 @@ const servidor = app.listen(PORT, () => {
 });
 
 // Disponibilidad (RNF-04): un error inesperado se registra y no apaga el servidor,
-// y al detenerlo (redeploy en Railway) se terminan las solicitudes en curso.
+// y al detenerlo (nuevo despliegue en Azure) se terminan las solicitudes en curso.
 process.on('unhandledRejection', (e) => console.error('Promesa rechazada sin manejar:', e));
 process.on('SIGTERM', () => {
     console.log('Cerrando el servidor…');
