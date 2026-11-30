@@ -298,7 +298,7 @@ El archivo `scripts/probarApi.js` (`npm run test:api`) ejecuta 84 pruebas de est
 
 | Límite | Valor | Respuesta al superarlo |
 |---|---|---|
-| Solicitudes a `/api` por IP | 300 cada 15 minutos | 429 |
+| Solicitudes a `/api` por IP | 2.000 cada 15 minutos (cada ventana abierta consulta avisos y pedidos sola, ~150) | 429 |
 | Intentos fallidos de login o registro por IP | 10 cada 15 minutos | 429 |
 | Intentos fallidos de PIN por IP | 20 cada 15 minutos | 429 |
 | Intentos de PIN por pedido | 5 | 423 (bloqueado) |
